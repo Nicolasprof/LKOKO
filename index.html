@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meta do Palhaço Milionário</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;600&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background-color: #f0f9ff;
+            overflow-x: hidden;
+            user-select: none;
+            touch-action: pan-y;
+        }
+
+        /* --- ANIMAÇÕES GERAIS --- */
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- CLOWN & FX --- */
+        .clown-container {
+            position: fixed;
+            top: -200px;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: top 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 100;
+            pointer-events: none;
+        }
+        .clown-container.active { top: 10%; }
+
+        .money-bag {
+            position: fixed;
+            font-size: 3rem;
+            animation: fallDown 1s forwards ease-in;
+            cursor: pointer;
+            z-index: 99;
+        }
+        .money-bag:active { transform: scale(0.9); }
+        @keyframes fallDown {
+            0% { top: 20%; opacity: 0; transform: scale(0.5) rotate(0deg); }
+            50% { opacity: 1; transform: scale(1.2) rotate(180deg); }
+            100% { top: 60%; opacity: 1; transform: scale(1) rotate(360deg); }
+        }
+
+        .float-up {
+            position: absolute;
+            color: #22c55e;
+            font-weight: bold;
+            font-size: 1.5rem;
+            animation: floatUp 1s forwards;
+            pointer-events: none;
+            z-index: 101;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-50px); opacity: 0; }
+        }
+
+        /* --- WATCH GENERATOR CSS (Dynamic Colors) --- */
+        :root {
+            --body-color: #BF953F;
+            --face-color: #004225;
+            --accent-color: #FFD700;
+        }
+
+        .skin-round .watch-body {
+            border-radius: 50%;
+            background: repeating-conic-gradient(from 0deg, var(--body-color) 0deg 2deg, #fff 2deg 4deg, var(--body-color) 4deg 6deg);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3), inset 0 0 10px rgba(0,0,0,0.5);
+            border: 4px solid var(--accent-color);
+        }
+        .skin-round .watch-face {
+            background: radial-gradient(circle, var(--face-color) 0%, #000 100%);
+        }
+        .skin-round .watch-brand { font-family: 'Cinzel', serif; color: var(--accent-color); }
+        
+        .skin-squircle .watch-body {
+            border-radius: 35%;
+            background: linear-gradient(135deg, var(--body-color) 0%, #fff 50%, var(--body-color) 100%);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4), inset 0 0 15px rgba(255,255,255,0.4);
+            border: 4px solid #888;
+        }
+        .skin-squircle .watch-face {
+            background: repeating-linear-gradient(0deg, var(--face-color), var(--face-color) 10px, #000 10px, #000 12px);
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+        }
+        .skin-squircle .watch-brand { font-family: sans-serif; letter-spacing: 2px; color: white; font-size: 0.6rem; text-transform: uppercase; }
+        .skin-squircle .hand-minute { background: white; clip-path: none; width: 6px; border-radius: 3px; }
+        .skin-squircle .hand-hour { background: white; clip-path: none; width: 8px; border-radius: 4px; }
+
+        .skin-tonneau .watch-body {
+            border-radius: 40px;
+            background: var(--body-color);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.6), inset 0 0 10px rgba(0,0,0,1);
+            border: 2px solid #555;
+            height: 340px !important;
+        }
+        .skin-tonneau .watch-face {
+            background: radial-gradient(circle at center, transparent 30%, #111 100%), 
+                        linear-gradient(45deg, transparent 45%, #444 45%, #444 55%, transparent 55%);
+            background-size: 100% 100%, 20px 20px;
+        }
+        .skin-tonneau::after {
+            content: '● ● ● ●'; position: absolute; top: 5px; left: 0; width: 100%; text-align: center; color: #888; letter-spacing: 50px; font-size: 10px;
+        }
+        .skin-tonneau::before {
+            content: '● ● ● ●'; position: absolute; bottom: 5px; left: 0; width: 100%; text-align: center; color: #888; letter-spacing: 50px; font-size: 10px;
+        }
+        .skin-tonneau .watch-brand { font-family: 'Orbitron', sans-serif; color: var(--accent-color); font-weight: bold; font-size: 0.8rem; top: 20% !important; }
+        .skin-tonneau .hand-minute { background: var(--accent-color); width: 4px; }
+        .skin-tonneau .hand-hour { border: 2px solid var(--accent-color); background: transparent; width: 12px; }
+
+        .hand {
+            position: absolute;
+            bottom: 50%; left: 50%;
+            transform-origin: bottom center;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+            transition: transform 0.1s;
+            z-index: 20;
+        }
+        
+        .hand-minute {
+            width: 8px; height: 42%;
+            background: linear-gradient(to top, #BF953F, #FFFACD, #AA771C);
+            clip-path: polygon(50% 0%, 100% 85%, 50% 100%, 0% 85%);
+            z-index: 21;
+        }
+        .hand-hour {
+            width: 10px; height: 28%;
+            background: linear-gradient(to top, #8a6e2f, #BF953F);
+            z-index: 19;
+            clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+        }
+        .center-pin {
+            position: absolute; top: 50%; left: 50%;
+            width: 18px; height: 18px;
+            background: radial-gradient(circleAt 30% 30%, #FFFACD, #BF953F);
+            border-radius: 50%; transform: translate(-50%, -50%);
+            z-index: 30;
+        }
+        
+        .clock-interactive-area { cursor: grab; }
+        .clock-interactive-area:active { cursor: grabbing; }
+
+        .confetti {
+            position: absolute;
+            width: 10px; height: 10px;
+            background-color: #f00;
+            animation: fall 3s linear forwards;
+            z-index: 100;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(720deg); }
+        }
+
+        .led-font {
+            font-family: 'Share Tech Mono', monospace;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 h-screen flex flex-col">
+
+    <div class="bg-gray-900 text-white p-3 shadow-xl border-b-4 border-gray-700 flex justify-between items-center z-40 relative">
+        <div class="flex items-center gap-3">
+            <div class="bg-gray-800 p-2 rounded-full border border-gray-600 w-10 h-10 flex items-center justify-center text-xl">
+                🎩
+            </div>
+            <div>
+                <h1 class="font-bold text-yellow-500 leading-tight font-[Cinzel] text-lg">M.E.T.A.S</h1>
+            </div>
+        </div>
+        <div class="bg-green-700/80 backdrop-blur text-white px-3 py-1 rounded-lg border border-green-500 flex items-center gap-2">
+            <i class="fas fa-wallet text-green-300"></i>
+            <span class="font-mono font-bold text-sm" id="wallet-display">R$ 0,00</span>
+        </div>
+    </div>
+
+    <main class="flex-grow p-4 overflow-y-auto pb-24 flex flex-col items-center">
+        <div id="setup-panel" class="bg-white rounded-2xl shadow-2xl p-8 mb-6 max-w-md w-full border border-gray-200 z-50">
+            <div class="text-center mb-6">
+                <i class="fas fa-flag-checkered text-4xl text-blue-500 mb-2"></i>
+                <h2 class="text-2xl font-bold text-gray-800">Nova Missão</h2>
+                <p class="text-sm text-gray-500">Defina seu objetivo para começar a operar.</p>
+            </div>
+            
+            <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Nome da Meta</label>
+            <input type="text" id="goal-name" placeholder="Ex: Fechar Contrato X" class="w-full p-4 bg-gray-50 border border-gray-300 rounded-xl mb-4 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition">
+            
+            <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Quantidade Alvo</label>
+            <input type="number" id="goal-target" placeholder="Ex: 100" class="w-full p-4 bg-gray-50 border border-gray-300 rounded-xl mb-6 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition">
+            
+            <button onclick="startGame()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl transition shadow-lg transform active:scale-95">
+                INICIAR OPERAÇÃO
+            </button>
+        </div>
+
+        <div id="game-panel" class="hidden flex flex-col items-center w-full max-w-md animate-fade-in">
+            <div class="w-full bg-gray-800 rounded-xl p-4 mb-6 shadow-lg border-2 border-gray-700 relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-2 opacity-20 text-6xl text-white pointer-events-none">⏱️</div>
+                <h3 class="text-gray-400 text-xs font-bold uppercase mb-1 tracking-widest"><i class="fas fa-bolt text-yellow-500 mr-1"></i>Modo Foco (Guias)</h3>
+                
+                <div class="flex justify-between items-end">
+                    <div class="led-font text-4xl text-green-400 tracking-wider drop-shadow-[0_0_10px_rgba(74,222,128,0.5)]" id="stopwatch-display">00:00:00</div>
+                    <button id="stopwatch-btn" onclick="toggleStopwatch()" class="bg-green-600 hover:bg-green-500 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg transition active:scale-90 border-2 border-green-400">
+                        <i class="fas fa-play" id="stopwatch-icon"></i>
+                    </button>
+                </div>
+            </div>
+
+            <h2 id="current-goal-title" class="text-xl font-bold text-gray-600 mb-6 text-center uppercase tracking-widest border-b-2 border-yellow-500 pb-1">Meta Atual</h2>
+
+            <div id="clock-container" class="skin-round relative w-72 h-72 flex items-center justify-center mb-8 clock-interactive-area transition-all duration-500"
+                 onmousedown="startDrag(event)" ontouchstart="startDrag(event)">
+                <div class="watch-body absolute inset-0 transition-all duration-500"></div>
+
+                <div class="watch-face absolute inset-2 rounded-full overflow-hidden transition-all duration-500">
+                    <div class="absolute w-full h-full opacity-30" style="background: repeating-conic-gradient(from 0deg, transparent 0deg 28deg, rgba(255,255,255,0.1) 29deg 30deg);"></div>
+                </div>
+
+                <div class="watch-brand absolute top-16 text-[10px] tracking-[0.2em] z-10 opacity-90 transition-all duration-500 w-full text-center">ROLEX</div>
+                
+                <div class="absolute bottom-16 flex flex-col items-center z-10 pointer-events-none select-none w-full">
+                    <span id="progress-text" class="text-4xl font-bold text-white drop-shadow-md font-mono">0</span>
+                    <span class="text-white/60 text-[10px] uppercase tracking-widest mt-1">Alvo: <span id="target-text">0</span></span>
+                </div>
+
+                <div id="hour-hand" class="hand hand-hour" style="transform: rotate(0deg);"></div>
+                <div id="minute-hand" class="hand hand-minute" style="transform: rotate(0deg);"></div>
+                <div class="center-pin"></div>
+
+                <div id="drag-hint" class="absolute -bottom-10 text-gray-400 text-xs animate-pulse pointer-events-none font-mono whitespace-nowrap">
+                    <i class="fas fa-hand-pointer mr-1"></i> ARRASTE O PONTEIRO
+                </div>
+            </div>
+
+            <div class="w-full bg-white rounded-xl shadow-sm p-4 border border-gray-200 z-10">
+                <h3 class="font-bold text-gray-400 text-xs mb-3 uppercase flex justify-between items-center">
+                    <span>Sua Coleção</span>
+                    <span class="bg-gray-100 text-gray-600 px-2 py-1 rounded text-[10px]" id="inventory-count">0 itens</span>
+                </h3>
+                <div id="inventory-list" class="flex gap-2 overflow-x-auto pb-2 min-h-[60px] scrollbar-hide">
+                    <span class="text-gray-300 text-xs italic w-full text-center py-4">Vazio... compre na loja!</span>
+                </div>
+                <p class="text-[10px] text-gray-400 mt-2 text-center">* Clique em um relógio para equipar</p>
+            </div>
+            
+        </div>
+    </main>
+
+    <div id="clown-layer" class="clown-container">
+        <div id="clown-face" class="text-[8rem] filter drop-shadow-xl animate-bounce">🤡</div>
+        <div id="clown-msg" class="bg-white px-4 py-2 rounded-xl shadow border border-gray-200 absolute -right-12 top-0 rotate-12 whitespace-nowrap hidden font-bold text-sm"></div>
+    </div>
+
+    <button onclick="toggleShop()" class="fixed bottom-6 right-6 bg-gray-900 text-white w-16 h-16 rounded-full shadow-2xl border-2 border-yellow-500 z-40 hover:scale-110 transition flex items-center justify-center group">
+        <i class="fas fa-shopping-bag text-2xl text-yellow-500 group-hover:text-white transition"></i>
+        <div id="shop-badge" class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full text-[10px] flex items-center justify-center hidden animate-bounce">!</div>
+    </button>
+
+    <div id="shop-modal" class="fixed inset-0 bg-black/90 z-50 hidden flex items-center justify-center backdrop-blur-sm p-4">
+        <div class="bg-gray-50 w-full max-w-lg max-h-[90vh] rounded-2xl flex flex-col shadow-2xl overflow-hidden relative">
+            <div class="bg-gray-900 p-4 text-white flex justify-between items-center border-b-4 border-yellow-500">
+                <div>
+                    <h2 class="text-lg font-bold font-[Cinzel] text-yellow-500">Royal Boutique</h2>
+                    <p class="text-[10px] text-gray-400 uppercase tracking-widest" id="shop-timer">Renova em: ...</p>
+                </div>
+                <button onclick="toggleShop()" class="text-gray-400 hover:text-white"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            
+            <div class="flex border-b border-gray-200 bg-white">
+                <button onclick="filterShop('watch')" class="flex-1 py-3 text-sm font-bold text-blue-600 border-b-2 border-blue-600 bg-blue-50/50">Relógios do Dia</button>
+                <button onclick="filterShop('item')" class="flex-1 py-3 text-sm font-bold text-gray-800 border-b-2 border-transparent hover:bg-gray-50">Luxo & Assets</button>
+            </div>
+
+            <div id="shop-items" class="p-4 grid grid-cols-2 gap-3 overflow-y-auto">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const watchModels = ['skin-round', 'skin-squircle', 'skin-tonneau'];
+        const brands = ['ROLEX', 'PATEK', 'AUDEMARS', 'RICHARD MILLE', 'HUBLOT', 'JACOB&CO'];
+        const materials = [
+            { name: 'Gold', color: '#BF953F' }, 
+            { name: 'Rose', color: '#e6a48a' }, 
+            { name: 'Silver', color: '#d1d5db' }, 
+            { name: 'Carbon', color: '#333333' },
+            { name: 'Platinum', color: '#e5e7eb' }
+        ];
+        const faceColors = ['#004225', '#000000', '#1e3a8a', '#7f1d1d', '#ffffff', '#10b981'];
+
+        const assetCatalog = [
+            { id: 'coffee', name: 'Café Premium', icon: '☕', type: 'item', basePrice: 5000 },
+            { id: 'suit', name: 'Terno Italiano', icon: '👔', type: 'item', basePrice: 15000 },
+            { id: 'car', name: 'Porsche 911', icon: '🏎️', type: 'item', basePrice: 850000 },
+            { id: 'house', name: 'Penthouse', icon: '🏢', type: 'item', basePrice: 5000000 },
+            { id: 'jet', name: 'Jatinho', icon: '✈️', type: 'item', basePrice: 45000000 },
+            { id: 'island', name: 'Ilha Privada', icon: '🏝️', type: 'item', basePrice: 150000000 }
+        ];
+
+        let gameState = {
+            goalName: "",
+            target: 0,
+            current: 0,
+            money: 0,
+            inventory: [], 
+            activeWatch: null,
+            lastShopDate: null,
+            dailyShopItems: []
+        };
+
+        let stopwatch = {
+            running: false,
+            startTime: 0,
+            elapsed: 0,
+            interval: null
+        };
+
+        let isDragging = false;
+        let clockRect;
+
+        function init() {
+            const saved = localStorage.getItem('palhacoGame_v7');
+            
+            if (saved) {
+                try {
+                    gameState = JSON.parse(saved);
+                    if(!gameState.activeWatch || !gameState.activeWatch.colors) {
+                         gameState.activeWatch = createWatchObject('skin-round', 'ROLEX', materials[0], '#004225');
+                    }
+                    
+                    if (gameState.target > 0) {
+                        showGamePanel();
+                    } else {
+                        document.getElementById('setup-panel').classList.remove('hidden');
+                    }
+                } catch(e) {
+                    localStorage.removeItem('palhacoGame_v7');
+                    resetDefault();
+                }
+            } else {
+                resetDefault();
+            }
+            
+            checkDailyShop();
+            updateUI();
+            
+            try {
+                applyWatch(gameState.activeWatch);
+            } catch (e) {
+                resetDefault();
+            }
+            
+            setInterval(updateShopTimer, 60000);
+            updateShopTimer();
+        }
+
+        function resetDefault() {
+            gameState.activeWatch = createWatchObject('skin-round', 'ROLEX', materials[0], '#004225');
+            document.getElementById('setup-panel').classList.remove('hidden');
+        }
+
+        function createWatchObject(modelClass, brandName, material, faceHex) {
+            return {
+                id: `watch_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
+                type: 'watch',
+                name: `${brandName} ${material.name}`,
+                model: modelClass,
+                brand: brandName,
+                colors: {
+                    body: material.color,
+                    face: faceHex,
+                    accent: material.name === 'Carbon' ? '#ff0000' : '#FFD700'
+                },
+                basePrice: Math.floor(Math.random() * 500000) + 50000
+            };
+        }
+
+        function generateRandomWatch() {
+            const model = watchModels[Math.floor(Math.random() * watchModels.length)];
+            const brand = brands[Math.floor(Math.random() * brands.length)];
+            const mat = materials[Math.floor(Math.random() * materials.length)];
+            const face = faceColors[Math.floor(Math.random() * faceColors.length)];
+            
+            let priceMult = 1;
+            if(brand === 'RICHARD MILLE') priceMult = 5;
+            if(brand === 'PATEK') priceMult = 3;
+
+            const watch = createWatchObject(model, brand, mat, face);
+            watch.basePrice *= priceMult;
+            return watch;
+        }
+
+        function checkDailyShop() {
+            const today = new Date().toDateString();
+            if (gameState.lastShopDate !== today) {
+                const newShop = [];
+                for(let i=0; i<4; i++) {
+                    newShop.push(generateRandomWatch());
+                }
+                const assets = [...assetCatalog].sort(() => 0.5 - Math.random()).slice(0, 3);
+                
+                gameState.dailyShopItems = [...newShop, ...assets];
+                gameState.lastShopDate = today;
+                
+                saveGame();
+                const badge = document.getElementById('shop-badge');
+                if (badge) badge.classList.remove('hidden');
+            }
+        }
+
+        function updateShopTimer() {
+            const now = new Date();
+            const tomorrow = new Date(now);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            tomorrow.setHours(0, 0, 0, 0);
+            const diff = tomorrow - now;
+            const h = Math.floor(diff / 3600000);
+            const m = Math.floor((diff % 3600000) / 60000);
+            document.getElementById('shop-timer').innerText = `Renova em: ${h}h ${m}m`;
+        }
+
+        function toggleStopwatch() {
+            if (stopwatch.running) {
+                clearInterval(stopwatch.interval);
+                stopwatch.running = false;
+                document.getElementById('stopwatch-icon').className = 'fas fa-play';
+                document.getElementById('stopwatch-btn').classList.remove('bg-red-600', 'border-red-400', 'animate-pulse');
+                document.getElementById('stopwatch-btn').classList.add('bg-green-600', 'border-green-400');
+            } else {
+                stopwatch.startTime = Date.now() - stopwatch.elapsed;
+                stopwatch.interval = setInterval(updateStopwatchTime, 100);
+                stopwatch.running = true;
+                document.getElementById('stopwatch-icon').className = 'fas fa-pause';
+                document.getElementById('stopwatch-btn').classList.remove('bg-green-600', 'border-green-400');
+                document.getElementById('stopwatch-btn').classList.add('bg-red-600', 'border-red-400', 'animate-pulse');
+            }
+        }
+
+        function updateStopwatchTime() {
+            stopwatch.elapsed = Date.now() - stopwatch.startTime;
+            const totalSeconds = Math.floor(stopwatch.elapsed / 1000);
+            const hours = Math.floor(totalSeconds / 3600).toString().padStart(2, '0');
+            const minutes = Math.floor((totalSeconds % 3600) / 60).toString().padStart(2, '0');
+            const seconds = (totalSeconds % 60).toString().padStart(2, '0');
+            document.getElementById('stopwatch-display').innerText = `${hours}:${minutes}:${seconds}`;
+        }
+
+        function startGame() {
+            const name = document.getElementById('goal-name').value;
+            const target = parseInt(document.getElementById('goal-target').value);
+
+            if (!name || !target || target <= 0) {
+                alert("Configure a meta corretamente!");
+                return;
+            }
+
+            gameState.goalName = name;
+            gameState.target = target;
+            gameState.current = 0;
+            saveGame();
+            
+            document.getElementById('setup-panel').classList.add('hidden');
+            showGamePanel();
+            updateUI();
+        }
+
+        function showGamePanel() {
+            document.getElementById('game-panel').classList.remove('hidden');
+            document.getElementById('current-goal-title').innerText = gameState.goalName;
+            setTimeout(() => { 
+                const el = document.getElementById('clock-container');
+                if(el) clockRect = el.getBoundingClientRect(); 
+            }, 200);
+        }
+
+        function checkGoalCompletion() {
+            if (gameState.current >= gameState.target) {
+                gameState.current = gameState.target; 
+                updateUI();
+                celebrateWin();
+            }
+        }
+
+        function celebrateWin() {
+            createConfetti();
+            const clown = document.getElementById('clown-layer');
+            const face = document.getElementById('clown-face');
+            const msg = document.getElementById('clown-msg');
+            
+            face.innerText = '😎';
+            msg.innerText = "VOCÊ É O REI DO TEMPO!";
+            msg.classList.remove('hidden');
+            clown.classList.add('active');
+
+            setTimeout(() => {
+                alert("🏆 META CONCLUÍDA! 
+
+Parabéns! Descanse ou comece de novo.");
+                resetToSetup();
+                clown.classList.remove('active');
+                msg.classList.add('hidden');
+                face.innerText = '🤡';
+            }, 1500);
+        }
+
+        function resetToSetup() {
+            gameState.goalName = "";
+            gameState.target = 0;
+            gameState.current = 0;
+            if(stopwatch.running) toggleStopwatch();
+            stopwatch.elapsed = 0;
+            document.getElementById('stopwatch-display').innerText = "00:00:00";
+            saveGame();
+            document.getElementById('game-panel').classList.add('hidden');
+            document.getElementById('setup-panel').classList.remove('hidden');
+            document.getElementById('goal-name').value = "";
+            document.getElementById('goal-target').value = "";
+        }
+
+        function startDrag(e) {
+            if(gameState.current >= gameState.target) return;
+            isDragging = true;
+            document.getElementById('drag-hint').style.opacity = '0';
+            const el = document.getElementById('clock-container');
+            if(el) clockRect = el.getBoundingClientRect();
+            updateDrag(e);
+            document.addEventListener('mousemove', updateDrag);
+            document.addEventListener('mouseup', endDrag);
+            document.addEventListener('touchmove', updateDrag, {passive: false});
+            document.addEventListener('touchend', endDrag);
+        }
+
+        function updateDrag(e) {
+            if (!isDragging) return;
+            e.preventDefault(); 
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            const centerX = clockRect.left + clockRect.width / 2;
+            const centerY = clockRect.top + clockRect.height / 2;
+            
+            let angle = Math.atan2(clientY - centerY, clientX - centerX) * (180 / Math.PI);
+            angle += 90; if (angle < 0) angle += 360;
+
+            const step = 360 / gameState.target;
+            let newProgress = Math.round(angle / step);
+            if (newProgress > gameState.target) newProgress = 0;
+
+            if (newProgress !== gameState.current) {
+                const diff = newProgress - gameState.current;
+                if (Math.abs(diff) < 5 || (gameState.current === 0 && newProgress === 1)) {
+                     const oldVal = gameState.current;
+                     gameState.current = newProgress;
+                     updateUI();
+                     if (gameState.current > oldVal) triggerClownEvent();
+                     if (gameState.current === gameState.target) {
+                         endDrag();
+                         checkGoalCompletion();
+                     }
+                }
+            }
+        }
+
+        function endDrag() {
+            isDragging = false;
+            saveGame();
+            document.removeEventListener('mousemove', updateDrag);
+            document.removeEventListener('mouseup', endDrag);
+            document.removeEventListener('touchmove', updateDrag);
+            document.removeEventListener('touchend', endDrag);
+        }
+
+        function triggerClownEvent() {
+            if (gameState.current % 10 === 0) {
+                 const clown = document.getElementById('clown-layer');
+                 clown.classList.add('active');
+                 setTimeout(() => { spawnMoneyBag(true); spawnMoneyBag(true); }, 300);
+                 setTimeout(() => clown.classList.remove('active'), 1200);
+            } else {
+                if(Math.random() > 0.7) spawnMoneyBag(false);
+            }
+        }
+
+        function spawnMoneyBag(isBig) {
+            const bag = document.createElement('div');
+            bag.innerHTML = isBig ? '💰' : '💵';
+            bag.className = 'money-bag';
+            bag.style.fontSize = isBig ? '3rem' : '2rem';
+            bag.style.left = (Math.floor(Math.random() * 70) + 15) + '%';
+            const base = isBig ? 5000 : 500;
+            const value = base + Math.floor(Math.random() * base);
+            bag.onclick = () => collectMoney(value, bag);
+            document.body.appendChild(bag);
+            setTimeout(() => bag.remove(), 2500);
+        }
+
+        function collectMoney(amount, el) {
+            gameState.money += amount;
+            saveGame();
+            updateUI();
+            const float = document.createElement('div');
+            float.className = 'float-up';
+            float.innerText = `+${formatCurrency(amount)}`;
+            float.style.left = el.style.left;
+            float.style.top = el.getBoundingClientRect().top + 'px';
+            document.body.appendChild(float);
+            el.remove();
+            setTimeout(() => float.remove(), 1000);
+        }
+
+        function updateUI() {
+            document.getElementById('wallet-display').innerText = formatCurrency(gameState.money);
+            document.getElementById('progress-text').innerText = gameState.current;
+            document.getElementById('target-text').innerText = gameState.target;
+            document.getElementById('inventory-count').innerText = `${gameState.inventory.length} itens`;
+
+            const minDeg = (gameState.current / (gameState.target || 1)) * 360;
+            document.getElementById('minute-hand').style.transform = `rotate(${minDeg}deg)`;
+            
+            const wealthFactor = 5000000;
+            const hourDeg = (gameState.money % wealthFactor) / wealthFactor * 360;
+            document.getElementById('hour-hand').style.transform = `rotate(${hourDeg}deg)`;
+
+            renderInventory();
+        }
+
+        function applyWatch(watch) {
+            if(!watch || !watch.colors) return;
+            const container = document.getElementById('clock-container');
+            container.classList.remove(...watchModels);
+            container.classList.add(watch.model);
+            
+            container.style.setProperty('--body-color', watch.colors.body);
+            container.style.setProperty('--face-color', watch.colors.face);
+            container.style.setProperty('--accent-color', watch.colors.accent);
+            
+            container.querySelector('.watch-brand').innerText = watch.brand;
+            
+            gameState.activeWatch = watch;
+            saveGame();
+        }
+
+        function renderInventory() {
+            const list = document.getElementById('inventory-list');
+            if (gameState.inventory.length === 0) {
+                list.innerHTML = '<span class="text-gray-300 text-xs italic w-full text-center py-4">Vazio... compre na loja!</span>';
+                return;
+            }
+            
+            list.innerHTML = gameState.inventory.map((item, idx) => `
+                <div onclick="clickInventoryItem(${idx})" class="flex flex-col items-center bg-gray-50 p-2 rounded border ${item.type === 'watch' ? 'border-yellow-400 bg-yellow-50' : 'border-gray-200'} min-w-[70px] cursor-pointer hover:shadow-md transition">
+                    <span class="text-2xl">${item.type === 'watch' ? '⌚' : item.icon}</span>
+                    <span class="text-[0.6rem] text-gray-500 truncate w-full text-center mt-1">${item.name}</span>
+                    ${item.id === gameState.activeWatch?.id ? '<span class="text-[8px] text-green-600 font-bold">EM USO</span>' : ''}
+                </div>
+            `).join('');
+        }
+
+        function clickInventoryItem(idx) {
+            const item = gameState.inventory[idx];
+            if (item.type === 'watch') {
+                if (confirm(`Equipar ${item.name}?`)) {
+                    applyWatch(item);
+                    updateUI();
+                }
+            }
+        }
+
+        function toggleShop() {
+            const modal = document.getElementById('shop-modal');
+            const hidden = modal.classList.contains('hidden');
+            if (hidden) {
+                modal.classList.remove('hidden');
+                checkDailyShop();
+                filterShop('watch');
+                document.getElementById('shop-badge').classList.add('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function filterShop(type) {
+            const container = document.getElementById('shop-items');
+            container.innerHTML = '';
+            
+            let items = gameState.dailyShopItems;
+            if (type === 'watch') items = items.filter(i => i.type === 'watch');
+            else items = items.filter(i => i.type !== 'watch');
+            
+            items.forEach(item => {
+                const owned = gameState.inventory.some(i => i.name === item.name); 
+                const canBuy = gameState.money >= item.basePrice;
+
+                const card = document.createElement('div');
+                card.className = `p-3 rounded-xl border-2 flex flex-col justify-between min-h-[140px] relative transition group ${owned ? 'bg-gray-100 border-gray-200 opacity-60' : (canBuy ? 'bg-white border-green-200 hover:border-green-400 cursor-pointer' : 'bg-gray-50 border-gray-200 opacity-80')}`;
+                
+                let iconDisplay = item.icon || '⌚';
+                let stylePreview = '';
+                if(item.type === 'watch') {
+                    stylePreview = `style="color: ${item.colors.body}; text-shadow: 1px 1px 0 #000;"`;
+                }
+
+                if (owned) {
+                    card.innerHTML = `
+                        <div class="text-4xl grayscale text-center mb-2">${iconDisplay}</div>
+                        <div class="text-center font-bold text-gray-400 text-xs">${item.name}</div>
+                        <div class="mt-auto text-center text-[10px] font-bold text-gray-400 uppercase">Comprado</div>
+                    `;
+                } else {
+                    card.onclick = () => { if(canBuy) buyItem(item); };
+                    card.innerHTML = `
+                        <div class="text-4xl text-center mb-2 transform group-hover:scale-110 transition" ${stylePreview}>${iconDisplay}</div>
+                        <div class="text-center">
+                            <div class="font-bold text-gray-800 text-xs">${item.name}</div>
+                            ${item.type === 'watch' ? `<div class="text-[10px] text-yellow-600 font-bold mb-1">ÚNICO</div>` : ''}
+                        </div>
+                        <div class="mt-auto text-center font-bold ${canBuy ? 'text-green-600' : 'text-red-300'} text-xs bg-gray-100 rounded py-1">
+                            ${formatCurrency(item.basePrice)}
+                        </div>
+                    `;
+                }
+                container.appendChild(card);
+            });
+        }
+
+        function buyItem(item) {
+            if (gameState.money >= item.basePrice) {
+                gameState.money -= item.basePrice;
+                gameState.inventory.push(item);
+                
+                if (item.type === 'watch') {
+                    if(confirm(`Comprou ${item.name}! Equipar?`)) applyWatch(item);
+                }
+                
+                saveGame();
+                updateUI();
+                toggleShop();
+            }
+        }
+
+        function createConfetti() {
+            for(let i=0; i<50; i++) {
+                const c = document.createElement('div');
+                c.className = 'confetti';
+                c.style.left = Math.random() * 100 + 'vw';
+                c.style.backgroundColor = ['#f00', '#0f0', '#00f', '#ff0'][Math.floor(Math.random()*4)];
+                c.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                document.body.appendChild(c);
+                setTimeout(() => c.remove(), 4000);
+            }
+        }
+
+        function formatCurrency(val) { return val.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL', maximumFractionDigits: 0}); }
+        function saveGame() { localStorage.setItem('palhacoGame_v7', JSON.stringify(gameState)); }
+
+        // Expor funções para o HTML (onclick / onmousedown)
+        window.startGame = startGame;
+        window.toggleStopwatch = toggleStopwatch;
+        window.startDrag = startDrag;
+        window.toggleShop = toggleShop;
+        window.filterShop = filterShop;
+
+        init();
+    </script>
+</body>
+</html>
